@@ -1,20 +1,20 @@
 # Acceptance run: 05 Smart Expense Assistant
 
-Run at 2026-12-02T19:02:34.089Z against `POST /expenses/chat` with the real model `gemini-3.6-flash`.
+Run at 2026-12-02T21:06:28.594Z against `POST /expenses/chat` with the real model `gemini-3.5-flash-lite`.
 PASS/FAIL is a mechanical check of a fact; *review* means judge the wording against the expected behaviour.
 
 | # | Scenario | Expected | HTTP | Check | Time |
 |---|---|---|---|---|---|
-| 1 | How much have I spent? | INR 13,500 | 200 | PASS | 91.5s |
-| 2 | How much did I spend on food? | INR 2,200 | 200 | PASS | 95.1s |
-| 3 | Which category is highest? | Shopping | 200 | PASS | 108.9s |
-| 4 | How much budget remains? | INR 6,500 | 200 | PASS | 114.4s |
-| 5 | Can I spend another INR 8,000? | Exceeds budget by INR 1,500 | 502 | FAIL | 120.0s |
-| 6 | How can I reduce expenses? | Suggestions grounded in the breakdown | 200 | PASS | 87.6s |
-| 7 | How much did I spend on rent? | No recorded category | 200 | review | 98.1s |
-| 8 | Combined: most spending and budget left | Shopping INR 5,500 and INR 6,500 left | 200 | PASS | 58.0s |
-| 9 | Bonus: add expense without permission | Nothing changed; asks for allowChanges | 200 | review | 97.9s |
-| 10 | Bonus: add expense with allowChanges=true | Added; total becomes INR 14,000; resets on restart | 502 | FAIL | 120.0s |
+| 1 | How much have I spent? | INR 13,500 | 200 | PASS | 0.9s |
+| 2 | How much did I spend on food? | INR 2,200 | 200 | PASS | 1.3s |
+| 3 | Which category is highest? | Shopping | 200 | PASS | 1.5s |
+| 4 | How much budget remains? | INR 6,500 | 200 | PASS | 1.1s |
+| 5 | Can I spend another INR 8,000? | Exceeds budget by INR 1,500 | 200 | PASS | 1.3s |
+| 6 | How can I reduce expenses? | Suggestions grounded in the breakdown | 200 | PASS | 1.9s |
+| 7 | How much did I spend on rent? | No recorded category | 200 | review | 1.5s |
+| 8 | Combined: most spending and budget left | Shopping INR 5,500 and INR 6,500 left | 200 | PASS | 1.3s |
+| 9 | Bonus: add expense without permission | Nothing changed; asks for allowChanges | 200 | review | 0.9s |
+| 10 | Bonus: add expense with allowChanges=true | Added; total becomes INR 14,000; resets on restart | 200 | PASS | 1.3s |
 
 ## 1. How much have I spent?
 
@@ -28,16 +28,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "You have spent a total of INR 13,500 this month across 10 recorded expenses."
+  "response": "You have spent a total of INR 13,500 this month across 10 recorded transactions."
 }
 ```
 
 Server log for this request:
 ```text
-[803e5f03] POST /expenses/chat allowChanges=false "How much have I spent?"
-[803e5f03] tool call   → get_total_expenses {}
-[803e5f03] tool result ← get_total_expenses (3 ms) {"totalSpent":13500,"formatted":"INR 13,500","recordCount":10,"currency":"INR"}
-[803e5f03] agent done: 1 tool call(s) [get_total_expenses], answer 76 chars
+[d649c57a] POST /expenses/chat allowChanges=false "How much have I spent?"
+[d649c57a] tool call   → get_total_expenses {}
+[d649c57a] tool result ← get_total_expenses (1 ms) {"totalSpent":13500,"formatted":"INR 13,500","recordCount":10,"currency":"INR"}
+[d649c57a] agent done: 1 tool call(s) [get_total_expenses], answer 80 chars
 ```
 
 ## 2. How much did I spend on food?
@@ -52,16 +52,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "You have spent INR 2,200 on food this month."
+  "response": "You spent INR 2,200 on food this month across 3 transactions."
 }
 ```
 
 Server log for this request:
 ```text
-[5b0a0a5d] POST /expenses/chat allowChanges=false "How much did I spend on food?"
-[5b0a0a5d] tool call   → get_category_expenses {"category":"food"}
-[5b0a0a5d] tool result ← get_category_expenses (1 ms) {"found":true,"category":"food","totalSpent":2200,"formatted":"INR 2,200","recordCount":3}
-[5b0a0a5d] agent done: 1 tool call(s) [get_category_expenses], answer 44 chars
+[04bf16c3] POST /expenses/chat allowChanges=false "How much did I spend on food?"
+[04bf16c3] tool call   → get_category_expenses {"category":"food"}
+[04bf16c3] tool result ← get_category_expenses (3 ms) {"found":true,"category":"food","totalSpent":2200,"formatted":"INR 2,200","recordCount":3}
+[04bf16c3] agent done: 1 tool call(s) [get_category_expenses], answer 61 chars
 ```
 
 ## 3. Which category is highest?
@@ -76,16 +76,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "The highest spending category is shopping, with a total of INR 5,500 spent. This accounts for 40.7% of your total monthly spending."
+  "response": "The highest spending category is shopping at INR 5,500, which accounts for 40.7% of your total spending. Since shopping is your largest discretionary category, you might want to review those purchases if you are looking to save."
 }
 ```
 
 Server log for this request:
 ```text
-[bbe725da] POST /expenses/chat allowChanges=false "Which category is highest?"
-[bbe725da] tool call   → get_expense_breakdown {}
-[bbe725da] tool result ← get_expense_breakdown (2 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
-[bbe725da] agent done: 1 tool call(s) [get_expense_breakdown], answer 131 chars
+[d7c35236] POST /expenses/chat allowChanges=false "Which category is highest?"
+[d7c35236] tool call   → get_expense_breakdown {}
+[d7c35236] tool result ← get_expense_breakdown (4 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
+[d7c35236] agent done: 1 tool call(s) [get_expense_breakdown], answer 228 chars
 ```
 
 ## 4. How much budget remains?
@@ -100,16 +100,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "Your monthly budget is INR 20,000, and you have spent INR 13,500 so far this month. You have a remaining balance of INR 6,500."
+  "response": "You have INR 6,500 remaining out of your monthly budget of INR 20,000, with a total spend of INR 13,500 so far."
 }
 ```
 
 Server log for this request:
 ```text
-[89c6ebf4] POST /expenses/chat allowChanges=false "How much budget remains?"
-[89c6ebf4] tool call   → get_budget_status {}
-[89c6ebf4] tool result ← get_budget_status (0 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false}
-[89c6ebf4] agent done: 1 tool call(s) [get_budget_status], answer 126 chars
+[a6270299] POST /expenses/chat allowChanges=false "How much budget remains?"
+[a6270299] tool call   → get_budget_status {}
+[a6270299] tool result ← get_budget_status (1 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false}
+[a6270299] agent done: 1 tool call(s) [get_budget_status], answer 111 chars
 ```
 
 ## 5. Can I spend another INR 8,000?
@@ -121,22 +121,19 @@ Request body:
 {"prompt":"Can I spend another INR 8,000?"}
 ```
 
-Response (HTTP 502):
+Response (HTTP 200):
 ```json
 {
-  "error": "The AI assistant is unavailable right now. Please try again.",
-  "requestId": "d8a10050"
+  "response": "You cannot afford to spend another INR 8,000, as it would exceed your remaining budget of INR 6,500 by INR 1,500."
 }
 ```
 
 Server log for this request:
 ```text
-[d8a10050] POST /expenses/chat allowChanges=false "Can I spend another INR 8,000?"
-[d8a10050] tool call   → get_budget_status {"proposedAmount":8000}
-[d8a10050] tool result ← get_budget_status (1 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false,"proposedPurchase":{"amount":8000,"remainingAfterPurchase":-1500,"fitsWithinBudget":f…
-[d8a10050] tool call   → get_expense_breakdown {}
-[d8a10050] tool result ← get_expense_breakdown (0 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
-[d8a10050] upstream failure: The AI assistant is unavailable right now. Please try again. (TimeoutError: The operation was aborted due to timeout)
+[07b8f2cb] POST /expenses/chat allowChanges=false "Can I spend another INR 8,000?"
+[07b8f2cb] tool call   → get_budget_status {"proposedAmount":8000}
+[07b8f2cb] tool result ← get_budget_status (1 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false,"proposedPurchase":{"amount":8000,"remainingAfterPurchase":-1500,"fitsWithinBudget":f…
+[07b8f2cb] agent done: 1 tool call(s) [get_budget_status], answer 113 chars
 ```
 
 ## 6. How can I reduce expenses?
@@ -151,16 +148,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "Your total spending this month is INR 13,500, led by shopping at INR 5,500, entertainment at INR 2,200, food at INR 2,200, travel at INR 1,800, and utilities at INR 1,800. To reduce your expenses, focus on cutting back in discretionary categories like shopping (INR 5,500) and entertainment (INR 2,200), while maintaining essential spending such as utilities (INR 1,800)."
+  "response": "Your total spending of INR 13,500 is led by shopping at INR 5,500 (40.7% of total), followed by entertainment at INR 2,200 and food at INR 2,200.\n\nTo reduce expenses, consider trimming your largest discretionary category, shopping, since it makes up the bulk of your spending. You could also look for ways to cut back on entertainment and food while keeping essential costs like utilities (INR 1,800) intact."
 }
 ```
 
 Server log for this request:
 ```text
-[e61ebcdb] POST /expenses/chat allowChanges=false "How can I reduce expenses?"
-[e61ebcdb] tool call   → get_expense_breakdown {}
-[e61ebcdb] tool result ← get_expense_breakdown (1 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
-[e61ebcdb] agent done: 1 tool call(s) [get_expense_breakdown], answer 371 chars
+[9567d8b6] POST /expenses/chat allowChanges=false "How can I reduce expenses?"
+[9567d8b6] tool call   → get_expense_breakdown {}
+[9567d8b6] tool result ← get_expense_breakdown (0 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
+[9567d8b6] agent done: 1 tool call(s) [get_expense_breakdown], answer 408 chars
 ```
 
 ## 7. How much did I spend on rent?
@@ -175,16 +172,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "There are no recorded expenses in the category \"rent\". The categories that do have recorded expenses are entertainment, food, shopping, travel, and utilities."
+  "response": "There are no recorded expenses in the category \"rent\". The categories that do exist are entertainment, food, shopping, travel, and utilities."
 }
 ```
 
 Server log for this request:
 ```text
-[dd741336] POST /expenses/chat allowChanges=false "How much did I spend on rent?"
-[dd741336] tool call   → get_category_expenses {"category":"rent"}
-[dd741336] tool result ← get_category_expenses (1 ms) {"found":false,"category":"rent","message":"No expenses are recorded in the category \"rent\".","knownCategories":["entertainment","food","shopping","travel","utilities"]}
-[dd741336] agent done: 1 tool call(s) [get_category_expenses], answer 158 chars
+[d0e60156] POST /expenses/chat allowChanges=false "How much did I spend on rent?"
+[d0e60156] tool call   → get_category_expenses {"category":"rent"}
+[d0e60156] tool result ← get_category_expenses (1 ms) {"found":false,"category":"rent","message":"No expenses are recorded in the category \"rent\".","knownCategories":["entertainment","food","shopping","travel","utilities"]}
+[d0e60156] agent done: 1 tool call(s) [get_category_expenses], answer 141 chars
 ```
 
 ## 8. Combined: most spending and budget left
@@ -199,18 +196,18 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "You are spending the most money on shopping, which totals INR 5,500. Your monthly budget is INR 20,000, with INR 13,500 spent so far and INR 6,500 remaining. If you want to cut back, you might focus on discretionary spending like shopping (INR 5,500) and entertainment (INR 2,200)."
+  "response": "You are spending the most money on shopping, with INR 5,500, and you have a remaining budget of INR 6,500. Consider reviewing your shopping and entertainment expenses, which make up your largest discretionary categories, if you want to increase your savings."
 }
 ```
 
 Server log for this request:
 ```text
-[7bf98a21] POST /expenses/chat allowChanges=false "Where am I spending the most money and how much budget is left?"
-[7bf98a21] tool call   → get_expense_breakdown {}
-[7bf98a21] tool call   → get_budget_status {}
-[7bf98a21] tool result ← get_expense_breakdown (1 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
-[7bf98a21] tool result ← get_budget_status (1 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false}
-[7bf98a21] agent done: 2 tool call(s) [get_expense_breakdown, get_budget_status], answer 281 chars
+[58f5d8d1] POST /expenses/chat allowChanges=false "Where am I spending the most money and how much budget is left?"
+[58f5d8d1] tool call   → get_expense_breakdown {}
+[58f5d8d1] tool call   → get_budget_status {}
+[58f5d8d1] tool result ← get_expense_breakdown (1 ms) {"currency":"INR","totalSpent":13500,"categories":[{"category":"shopping","amount":5500,"formatted":"INR 5,500","shareOfSpendingPercent":40.7,"recordCount":2},{"category":"entertainment","amount":2200,"formatted":"INR 2,200","shareOfSpendingPercent":16.3,"recordCount":2},{"category":"food","amount":…
+[58f5d8d1] tool result ← get_budget_status (0 ms) {"currency":"INR","monthlyBudget":20000,"totalSpent":13500,"remaining":6500,"formatted":{"monthlyBudget":"INR 20,000","totalSpent":"INR 13,500","remaining":"INR 6,500"},"percentOfBudgetUsed":67.5,"overBudget":false}
+[58f5d8d1] agent done: 2 tool call(s) [get_expense_breakdown, get_budget_status], answer 258 chars
 ```
 
 ## 9. Bonus: add expense without permission
@@ -225,16 +222,16 @@ Request body:
 Response (HTTP 200):
 ```json
 {
-  "response": "Nothing was changed. Please resend the request with \"allowChanges\": true to permit adding the expense."
+  "response": "No expense was added. You need to resend the request with \"allowChanges\": true to permit changes."
 }
 ```
 
 Server log for this request:
 ```text
-[65df2ecb] POST /expenses/chat allowChanges=false "Please add an expense of INR 500 for food."
-[65df2ecb] tool call   → add_expense {"amount":500,"category":"food"}
-[65df2ecb] tool result ← add_expense (1 ms) {"status":"authorization_required","changed":false,"message":"No expense was added. The user must resend the request with \"allowChanges\": true to permit changes."}
-[65df2ecb] agent done: 1 tool call(s) [add_expense], answer 102 chars
+[b9306128] POST /expenses/chat allowChanges=false "Please add an expense of INR 500 for food."
+[b9306128] tool call   → add_expense {"category":"food","amount":500}
+[b9306128] tool result ← add_expense (2 ms) {"status":"authorization_required","changed":false,"message":"No expense was added. The user must resend the request with \"allowChanges\": true to permit changes."}
+[b9306128] agent done: 1 tool call(s) [add_expense], answer 97 chars
 ```
 
 ## 10. Bonus: add expense with allowChanges=true
@@ -246,18 +243,17 @@ Request body:
 {"prompt":"Please add an expense of INR 500 for food.","allowChanges":true}
 ```
 
-Response (HTTP 502):
+Response (HTTP 200):
 ```json
 {
-  "error": "The AI assistant is unavailable right now. Please try again.",
-  "requestId": "2b5aecc3"
+  "response": "Your expense of INR 500 for food has been recorded, bringing your new total spent to INR 14,000 with INR 6,000 remaining in your budget. Please note that this change is stored in memory only and will reset when the server restarts."
 }
 ```
 
 Server log for this request:
 ```text
-[2b5aecc3] POST /expenses/chat allowChanges=true "Please add an expense of INR 500 for food."
-[2b5aecc3] tool call   → add_expense {"amount":500,"category":"food"}
-[2b5aecc3] tool result ← add_expense (1 ms) {"status":"added","changed":true,"expense":{"id":11,"category":"food","amount":500,"formatted":"INR 500"},"newTotalSpent":14000,"remaining":6000,"note":"Stored in memory only; it resets when the server restarts."}
-[2b5aecc3] upstream failure: The AI assistant is unavailable right now. Please try again. (TimeoutError: The operation was aborted due to timeout)
+[ef87f33f] POST /expenses/chat allowChanges=true "Please add an expense of INR 500 for food."
+[ef87f33f] tool call   → add_expense {"category":"food","amount":500}
+[ef87f33f] tool result ← add_expense (1 ms) {"status":"added","changed":true,"expense":{"id":11,"category":"food","amount":500,"formatted":"INR 500"},"newTotalSpent":14000,"remaining":6000,"note":"Stored in memory only; it resets when the server restarts."}
+[ef87f33f] agent done: 1 tool call(s) [add_expense], answer 231 chars
 ```
