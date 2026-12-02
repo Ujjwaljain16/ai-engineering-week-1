@@ -12,81 +12,101 @@ Each folder installs, runs and tests on its own.
 | 05 | [Smart Expense Assistant](05-expense-assistant/) | `POST /expenses/chat` | `createAgent` + 4 (+1 bonus) custom tools | 3005 |
 | 06 | [Shopping Advisor](06-shopping-advisor/) | `POST /shopping/chat` | `createAgent` + 3 (+1 bonus) custom tools + Tavily | 3006 |
 
-All four optional bonuses are implemented: reference answer (02), `weeksAvailable` (03), `add_expense` with a
-permission check enforced in code (05), and `calculate_bundle` (06).
+## Results
+
+Live runs on 2026-12-03 against **Gemini `gemini-3.5-flash-lite`** (and real Tavily for 03 and 06), using a single API key.
+PASS is an automatic check of a fact or status code. "Reviewed" rows have no automatic check; each was read and matches the expected behaviour.
+
+| # | Live cases | PASS | Reviewed | Report (requests, responses, tool logs) | Screenshots |
+|---|---|---|---|---|---|
+| 01 | 9 | 7 | 2 | [acceptance.md](01-customer-support/evidence/acceptance.md) | [summary](01-customer-support/evidence/acceptance-gemini-summary.png) · [responses](01-customer-support/evidence/acceptance-gemini-responses.png) |
+| 02 | 7 | 7 | 0 | [acceptance.md](02-interview-evaluator/evidence/acceptance.md) | [summary](02-interview-evaluator/evidence/acceptance-gemini-summary.png) · [responses](02-interview-evaluator/evidence/acceptance-gemini-responses.png) |
+| 03 | 7 | 7 | 0 | [acceptance.md](03-career-research/evidence/acceptance.md) | [summary](03-career-research/evidence/acceptance-gemini-summary.png) · [responses](03-career-research/evidence/acceptance-gemini-responses.png) |
+| 03, search failure | 1 | 1 | 0 | [acceptance-search-failure.md](03-career-research/evidence/acceptance-search-failure.md) | [summary](03-career-research/evidence/acceptance-search-failure-gemini-summary.png) · [responses](03-career-research/evidence/acceptance-search-failure-gemini-responses.png) |
+| 04 | 9 | 8 | 1 | [acceptance.md](04-university-helpdesk/evidence/acceptance.md) | [summary](04-university-helpdesk/evidence/acceptance-gemini-summary.png) · [responses](04-university-helpdesk/evidence/acceptance-gemini-responses.png) |
+| 05 | 10 | 8 | 2 | [acceptance.md](05-expense-assistant/evidence/acceptance.md) | [summary](05-expense-assistant/evidence/acceptance-gemini-summary.png) · [responses](05-expense-assistant/evidence/acceptance-gemini-responses.png) |
+| 06 | 9 | 7 | 2 | [acceptance.md](06-shopping-advisor/evidence/acceptance.md) | [summary](06-shopping-advisor/evidence/acceptance-gemini-summary.png) · [responses](06-shopping-advisor/evidence/acceptance-gemini-responses.png) |
+| **Total** | **52** | **45** | **7** | | |
+
+Screenshots are headless-browser renders of the report files, not Postman captures. Long blocks are shortened in the
+images; the `.md` reports have the full text.
+
+**Offline tests:** 168 tests across the six folders, 0 failures, no keys or network needed.
+
+### Other files in `evidence/`
+
+| File | What it is |
+|---|---|
+| `acceptance-gemini-3.6-flash.md` | Earlier Gemini 3.6 Flash run, kept for history. Many rows are 502 because of free-tier quota and timeouts |
+| `acceptance-claude-session*.md` / `.png` | Runs where **Claude stood in for Gemini** through `scripts/bridge.js`. They exercise the app code, tools and guards. They are **not** Gemini output |
+
+## What was built
+
+- **All requirement checkboxes and acceptance rows** of the six briefs, plus all four optional bonuses: reference answer (02),
+  `weeksAvailable` (03), `add_expense` with a permission check enforced in code (05), and `calculate_bundle` (06).
+- **Request validation** with one Zod schema per endpoint: 400 on bad input, and the model is never called for it.
+- **Error handling:** upstream failures, timeouts, empty answers and runaway agents (25-step limit) return 502 with a generic message.
+- **Tool execution logs** on every agent request: call, arguments, result and timing, tagged with the `X-Request-Id`.
+- **Rules enforced in code, not only in prompts:**
+  - 03 returns 502 rather than a roadmap when no search succeeded.
+  - 03 and 06 remove any link that did not come from that request's Tavily results.
+  - 06 adds a note when every web search failed.
+  - 05 writes data only when the request has `allowChanges: true`.
+  - All money maths in 05 and 06 is plain JavaScript.
+  - 02 validates the model's JSON (score, verdict, fields) before rendering a fixed format.
+- **Prompt-injection handling:** user text sits in labelled blocks it cannot close, and is declared to be data.
+- **Several Gemini keys (optional):** `GEMINI_API_KEY` accepts a comma-separated list (`src/lib/keyPool.js`). Google's API
+  terms forbid circumventing usage limits; the Gemini results above used one key.
+
+## Problems found by testing and fixed
+
+| Problem | Fix |
+|---|---|
+| LangChain sent the model full stack traces, with server file paths, when a tool failed | One-line tool errors |
+| Tool calls rejected by their Zod schema were not logged | Logged from the agent's message history |
+| Tavily calls were logged as `undefined` | Name taken from the tool class |
+| Tavily returns errors as data instead of throwing | A search counts only if it returned results |
+| A Zod `.default()` made an optional field look required to Gemini | `.optional()` |
+| 05 added an expense but left the new total out of the reply | Prompt now requires new total and remaining budget; rerun passed |
 
 ## Quick start
 
-Set up every folder's `.env` at once. The script asks for the keys without echoing them, and picks the newest
-**stable** Gemini Flash model your key can use from Google's live model list:
-
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup-env.ps1
+powershell -ExecutionPolicy Bypass -File .\setup-env.ps1 -Model gemini-3.5-flash-lite
 ```
 
-Then, in any folder:
+The script asks for the keys without echoing them and writes every folder's `.env`. Without `-Model` it picks the newest
+stable Flash model your key lists. Then, in any folder:
 
 ```bash
 cd 04-university-helpdesk
 npm install
-npm test                 # offline, no keys needed
+npm test                 # offline
 npm start
 npm run acceptance       # the brief's acceptance table against the real APIs → evidence/acceptance.md
 ```
 
-Requires Node 20 or newer. Each folder has a `requests.http` with at least seven requests for Postman or the VS Code REST Client.
+Requires Node 20 or newer. Each folder has a `requests.http` for Postman or the VS Code REST Client.
 
-## Shared behaviour
+## Folder layout
 
-| Rule from the brief | How it is met |
-|---|---|
-| Validate before calling the model; 400 on bad input | One Zod schema per endpoint. Trimmed strings, length caps and per-field messages. Tests prove the model is **never called** for invalid input |
-| 502 for failed upstream calls or empty answers | Upstream errors are mapped to 502 with a generic message; provider error text goes only to the server log |
-| 200 with a non-empty `response` string, nothing else | Tests assert the body is exactly `{ "response": ... }` |
-| Don't expose tool calls | Only the final AI message's text is returned; the tool record stays in the server log |
-| User text and web results are data | User fields are wrapped in labelled blocks they cannot close; prompts state they are data; web text is "untrusted" |
-| Model from the environment | `GEMINI_MODEL` is required; the server refuses to start without it and says which variable is missing (never its value) |
-| Keys never committed | `.env` is git-ignored everywhere; only `.env.example` placeholders are tracked |
-
-Extras that make the agents dependable:
-- **Tool execution log** on every agent request: each call, its arguments, its result and timing, tagged with the
-  same request id that is returned in the `X-Request-Id` response header.
-- **Link check (03, 06):** any URL in an answer that did not come from that request's Tavily results is removed.
-- **Research check (03):** if no search succeeded, the API refuses (502) rather than return an ungrounded roadmap.
-- **Clean tool errors:** the model gets a one-line error, not LangChain's default stack trace with server file paths.
-- **Step limit** of 25 per agent run, so a looping agent becomes a 502, not a hung request.
-- **Deterministic money (05, 06):** every total, difference and budget check is JavaScript, tested against the brief's reference values.
-
-## Keys, model and evidence
-
-- **Several Gemini keys:** `GEMINI_API_KEY` can hold one key or a comma-separated list (`src/lib/keyPool.js`). Requests
-  rotate across the keys. A key that hits a 429 or is rejected rests for a while, and the request moves to the next key.
-  Keys are never logged, only their position in the list. Note that Google's API terms forbid circumventing usage limits.
-- **Which evidence is which:** in each folder's `evidence/`,
-  - `acceptance.md` holds runs against **Gemini** (`gemini-3.6-flash`). Rows that hit Google's free-tier daily quota show as 502.
-  - `acceptance-claude-session.*` (`.md` and `.png`) were produced with **Claude Sonnet standing in for Gemini**, through an
-    OpenAI-compatible local bridge (`scripts/bridge.js`). They are used only when `MODEL_BRIDGE_URL` is set. Every one of
-    these files says so in its header. They show how the app code, tools and guards behave, **not** how Gemini answers.
-- The app code always uses Gemini; the bridge exists only inside the acceptance scripts.
+```
+0N-name/
+  src/server.js       reads env, builds the model or agent, listens
+  src/app.js          routes and request validation
+  src/...             prompts, business logic, tools, agent runner
+  test/               offline node:test suites
+  scripts/            acceptance runner
+  evidence/           live run reports and screenshots
+  requests.http  README.md  .env.example  .gitignore  package.json
+```
 
 ## Rubric map
 
 | Criterion (marks) | Where to look |
 |---|---|
-| Core functionality (30) | Each folder's acceptance table in its README; `npm run acceptance` → `evidence/acceptance.md` |
-| LLM / agent implementation (25) | `src/agent.js` (tools, `createAgent`, prompts), `src/lib/agent.js` (run, tool log, final-text extraction) |
-| Response accuracy and relevance (20) | `evidence/acceptance.md`: automatic PASS/FAIL checks on facts plus the full responses for review |
-| Validation and error handling (15) | `src/app.js` schemas, `src/lib/http.js` error mapping, `test/*` (400/502/404/413 cases) |
-| Code quality and documentation (10) | Folder READMEs, [decisions.md](decisions.md), [gaps.md](gaps.md), [PLAN.md](PLAN.md), offline test suites |
-
-## Tests
-
-`npm test` in each folder runs `node:test` suites with no network or keys. LangChain's `fakeModel()` drives the **real**
-`createAgent` loop, so tool execution, Zod argument validation, error handling and final-answer extraction are all
-exercised. What the offline tests cannot judge is Gemini's own wording and tool choice; `npm run acceptance` covers that.
-
-## Project notes
-
-- [PLAN.md](PLAN.md): what "done" means for each assignment and how it is verified.
-- [decisions.md](decisions.md): every design decision, the reason for it, and what was rejected.
-- [gaps.md](gaps.md): what is not yet verified and what closes it.
+| Core functionality (30) | The results table above and each folder's acceptance table |
+| LLM / agent implementation (25) | `src/agent.js`, `src/tools.js`, `src/lib/agent.js` |
+| Response accuracy and relevance (20) | `evidence/acceptance.md` in each folder |
+| Validation and error handling (15) | `src/app.js`, `src/lib/http.js`, `test/` |
+| Code quality and documentation (10) | This file, folder READMEs, [PLAN.md](PLAN.md), [gaps.md](gaps.md), tests |
