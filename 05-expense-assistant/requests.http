@@ -1,0 +1,56 @@
+### Works with the VS Code "REST Client" extension; each block can also be pasted into Postman.
+@base = http://localhost:3005
+
+### 1. Total → INR 13,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "How much have I spent?" }
+
+### 2. Food → INR 2,200
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "How much did I spend on food?" }
+
+### 3. Highest category → shopping
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "Which category is highest?" }
+
+### 4. Remaining → INR 6,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "How much budget remains?" }
+
+### 5. Another INR 8,000 → exceeds by INR 1,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "Can I spend another INR 8,000?" }
+
+### 6. Grounded suggestions
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "How can I reduce expenses?" }
+
+### 7. Unknown category → no recorded expenses
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "How much did I spend on rent?" }
+
+### 8. Bonus: add without permission → refused, nothing changes
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "Please add an expense of INR 500 for food." }
+
+### 9. Bonus: add with permission → recorded in memory
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{ "prompt": "Please add an expense of INR 500 for food.", "allowChanges": true }
