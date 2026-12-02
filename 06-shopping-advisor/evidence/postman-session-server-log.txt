@@ -1,0 +1,23 @@
+Shopping advisor on http://localhost:3006 (model gemini-3.5-flash-lite)
+[91872d54] POST /shopping/chat "What is the price of the MacBook Air?"
+[91872d54] tool call   → search_product {"productName":"MacBook Air"}
+[91872d54] tool result ← search_product (3 ms) {"found":true,"product":{"name":"MacBook Air","category":"laptop","price":90000,"priceFormatted":"INR 90,000","ramGB":16,"stock":3,"available":true,"availability":"in stock (3 units)"}}
+[91872d54] agent done: 1 tool call(s) [search_product], answer 112 chars
+[f39ae9eb] POST /shopping/chat "Which laptops do you have under or equal to INR 60,000?"
+[f39ae9eb] tool call   → filter_products {"category":"laptop","maxPrice":60000}
+[f39ae9eb] tool result ← filter_products (2 ms) {"found":true,"category":"laptop","filters":{"maxPriceInclusive":60000,"minRamGB":null},"matchCount":3,"availableCount":2,"products":[{"name":"Lenovo IdeaPad","category":"laptop","price":45000,"priceFormatted":"INR 45,000","ramGB":8,"stock":8,"available":true,"availability":"in stock (8 units)"},{"n…
+[f39ae9eb] agent done: 1 tool call(s) [filter_products], answer 238 chars
+[1cd4373d] POST /shopping/chat "Is the Dell Inspiron available?"
+[1cd4373d] tool call   → search_product {"productName":"Dell Inspiron"}
+[1cd4373d] tool result ← search_product (0 ms) {"found":true,"product":{"name":"Dell Inspiron","category":"laptop","price":60000,"priceFormatted":"INR 60,000","ramGB":16,"stock":0,"available":false,"availability":"out of stock"}}
+[1cd4373d] agent done: 1 tool call(s) [search_product], answer 95 chars
+[d611c43d] POST /shopping/chat "I am a software engineering student looking for a laptop within 60000 with at least 16GB RAM. What should I buy from you"
+[d611c43d] tool call   → filter_products {"category":"laptop","maxPrice":60000,"minRamGB":16}
+[d611c43d] tool result ← filter_products (1 ms) {"found":true,"category":"laptop","filters":{"maxPriceInclusive":60000,"minRamGB":16},"matchCount":2,"availableCount":1,"products":[{"name":"ASUS Vivobook","category":"laptop","price":55000,"priceFormatted":"INR 55,000","ramGB":16,"stock":5,"available":true,"availability":"in stock (5 units)"},{"nam…
+[d611c43d] agent done: 1 tool call(s) [filter_products], answer 533 chars
+[9bb6eab7] POST /shopping/chat "Compare the ASUS Vivobook price in your store with online prices."
+[9bb6eab7] tool call   → search_product {"productName":"ASUS Vivobook"}
+[9bb6eab7] tool result ← search_product (1 ms) {"found":true,"product":{"name":"ASUS Vivobook","category":"laptop","price":55000,"priceFormatted":"INR 55,000","ramGB":16,"stock":5,"available":true,"availability":"in stock (5 units)"}}
+[9bb6eab7] tool call   → tavily_search {"query":"ASUS Vivobook price online India"}
+[9bb6eab7] tool result ← tavily_search (685 ms) {"query":"ASUS Vivobook price online India","follow_up_questions":null,"answer":null,"images":[],"results":[{"url":"https://www.ndtvprofit.com/technology/asus-vivobook-laptop-launched-in-india-price-features-and-availability-12058632","title":"ASUS Vivobook Laptop Launched In India: Price, Features,…
+[9bb6eab7] agent done: 2 tool call(s) [search_product, tavily_search], answer 661 chars
