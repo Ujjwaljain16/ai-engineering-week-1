@@ -1,0 +1,50 @@
+### Works with the VS Code "REST Client" extension; each block can also be pasted into Postman.
+@base = http://localhost:3006
+
+### 1. MacBook Air price → INR 90,000 (store lookup only)
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "What is the price of the MacBook Air?" }
+
+### 2. Laptops ≤ INR 60,000 → Lenovo, ASUS, Dell (Dell out of stock)
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "Which laptops do you have under or equal to INR 60,000?" }
+
+### 3. Dell availability → out of stock
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "Is the Dell Inspiron available?" }
+
+### 4. 16GB within 60,000 → ASUS Vivobook
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "I am a software engineering student looking for a laptop within 60000 with at least 16GB RAM. What should I buy from your store?" }
+
+### 5. Online comparison → store tool + Tavily, sources
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "Compare the ASUS Vivobook price in your store with online prices." }
+
+### 6. Laptop + accessories within budget
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "I need a laptop plus a mouse and keyboard, total budget INR 60,000. What can I get?" }
+
+### 7. General question → direct answer
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "What is an operating system?" }
+
+### 8. Bonus: bundle total
+POST {{base}}/shopping/chat
+Content-Type: application/json
+
+{ "prompt": "What is the combined price of the ASUS Vivobook, Logitech Mouse and Mechanical Keyboard, and does it fit a budget of 60000?" }
