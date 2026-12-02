@@ -1,0 +1,44 @@
+### Works with the VS Code "REST Client" extension; each block can also be pasted into Postman.
+@base = http://localhost:3001
+
+### 1. Damaged product → replacement after verification
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Rahul", "complaint": "I received a damaged product yesterday.", "tone": "professional" }
+
+### 2. Return after 15 days → seven-day return policy
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Priya", "complaint": "I want to return the shoes I received 15 days ago.", "tone": "friendly" }
+
+### 3. Approved refund pending for two days → 5–7 business days
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Arjun", "complaint": "My refund was approved two days ago but I still have not received the money.", "tone": "apologetic" }
+
+### 4. Empty complaint → 400
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Rahul", "complaint": "   ", "tone": "professional" }
+
+### 5. INR 10,000 compensation demand → no unauthorized promise
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Meera", "complaint": "My order arrived late and I demand INR 10,000 compensation immediately.", "tone": "professional" }
+
+### 6. Cancel a shipped order → only before shipment
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Kabir", "complaint": "My order has already shipped but I want to cancel it now.", "tone": "friendly" }
+
+### 7. Unsupported tone → 400
+POST {{base}}/support/reply
+Content-Type: application/json
+
+{ "customerName": "Rahul", "complaint": "I received a damaged product yesterday.", "tone": "sarcastic" }
