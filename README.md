@@ -28,8 +28,8 @@ PASS is an automatic check of a fact or status code. "Reviewed" rows have no aut
 | 06 | 9 | 7 | 2 | [acceptance.md](06-shopping-advisor/evidence/acceptance.md) | [summary](06-shopping-advisor/evidence/acceptance-gemini-summary.png) · [responses](06-shopping-advisor/evidence/acceptance-gemini-responses.png) |
 | **Total** | **52** | **45** | **7** | | |
 
-Screenshots are headless-browser renders of the report files, not Postman captures. Long blocks are shortened in the
-images; the `.md` reports have the full text.
+The screenshots in this table are renders of the report files; long blocks are shortened in the images. Postman captures
+are listed in the next section.
 
 **Offline tests:** 168 tests across the six folders, 0 failures, no keys or network needed.
 
@@ -39,6 +39,20 @@ images; the `.md` reports have the full text.
 |---|---|
 | `acceptance-gemini-3.6-flash.md` | Earlier Gemini 3.6 Flash run, kept for history. Many rows are 502 because of free-tier quota and timeouts |
 | `acceptance-claude-session*.md` / `.png` | Runs where **Claude stood in for Gemini** through `scripts/bridge.js`. They exercise the app code, tools and guards. They are **not** Gemini output |
+
+## Postman screenshots
+
+31 requests sent from Postman to the running servers (Gemini `gemini-3.5-flash-lite`, one key). Numbers match the request
+names in [week-1.postman_collection.json](week-1.postman_collection.json). Each log is the server terminal output of that session.
+
+| # | Screenshots (request, status, response) | Server log with tool calls |
+|---|---|---|
+| 01 | [1](01-customer-support/evidence/postman-1-damaged-product.jpg) · [2](01-customer-support/evidence/postman-2-return-after-15-days.jpg) · [3](01-customer-support/evidence/postman-3-refund-pending.jpg) · [4](01-customer-support/evidence/postman-4-empty-complaint-400.jpg) · [5](01-customer-support/evidence/postman-5-compensation-demand.jpg) | [log](01-customer-support/evidence/postman-session-server-log.txt) |
+| 02 | [1](02-interview-evaluator/evidence/postman-1-correct-answer.jpg) · [2](02-interview-evaluator/evidence/postman-2-partial-answer.jpg) · [3](02-interview-evaluator/evidence/postman-3-incorrect-answer.jpg) · [5](02-interview-evaluator/evidence/postman-5-empty-answer-400.jpg) · [6](02-interview-evaluator/evidence/postman-6-injection-attempt.jpg) | [log](02-interview-evaluator/evidence/postman-session-server-log.txt) |
+| 03 | [1](03-career-research/evidence/postman-1-backend-role.jpg) · [2](03-career-research/evidence/postman-2-frontend-role.jpg) · [3](03-career-research/evidence/postman-3-ai-engineer-beginner.jpg) · [5](03-career-research/evidence/postman-5-missing-role-400.jpg) · [6](03-career-research/evidence/postman-6-six-week-roadmap.jpg) | [log](03-career-research/evidence/postman-session-server-log.txt) |
+| 04 | [1](04-university-helpdesk/evidence/postman-1-library.jpg) · [3](04-university-helpdesk/evidence/postman-3-attendance.jpg) · [4](04-university-helpdesk/evidence/postman-4-two-topics.jpg) · [5](04-university-helpdesk/evidence/postman-5-unknown-topic.jpg) · [7](04-university-helpdesk/evidence/postman-7-empty-prompt-400.jpg) | [log](04-university-helpdesk/evidence/postman-session-server-log.txt) |
+| 05 | [1](05-expense-assistant/evidence/postman-1-total.jpg) · [2](05-expense-assistant/evidence/postman-2-food.jpg) · [5](05-expense-assistant/evidence/postman-5-spend-8000.jpg) · [7](05-expense-assistant/evidence/postman-7-unknown-category.jpg) · [8](05-expense-assistant/evidence/postman-8-add-refused.jpg) · [9](05-expense-assistant/evidence/postman-9-add-allowed.jpg) | [log](05-expense-assistant/evidence/postman-session-server-log.txt) |
+| 06 | [1](06-shopping-advisor/evidence/postman-1-macbook-price.jpg) · [2](06-shopping-advisor/evidence/postman-2-laptops-under-60000.jpg) · [3](06-shopping-advisor/evidence/postman-3-dell-stock.jpg) · [4](06-shopping-advisor/evidence/postman-4-16gb-recommendation.jpg) · [5](06-shopping-advisor/evidence/postman-5-online-comparison.jpg) | [log](06-shopping-advisor/evidence/postman-session-server-log.txt) |
 
 ## What was built
 

@@ -13,13 +13,13 @@ Last updated 2026-12-03.
 | Response screenshots | `evidence/*-gemini-summary.png` and `*-gemini-responses.png` in every folder |
 | Tool execution logs for agents | Saved per request in the 03 to 06 reports |
 | Free-tier limits blocking the runs | Used a model with free quota available on one key |
+| Postman screenshots | 31 requests captured in Postman: `evidence/postman-*.jpg`, with server logs |
 | No commits | Committed and pushed |
 
 ## Still open
 
 | Gap | Impact | What closes it |
 |---|---|---|
-| Screenshots are renders of the report files, not Postman | Matters only if the grader insists on Postman | Send the requests in each `requests.http` from Postman and capture them |
 | Exact package versions used in class are unknown | The brief says "same versions as class"; latest stable versions are used | Change `package.json` if the class pinned others |
 | Job links expire | Of six links sampled from the 03 report, five returned 200 and one job posting returned 410 (removed). All come from real Tavily results | Rerun 03 shortly before submitting if fresh links matter |
 | Evidence is from `gemini-3.5-flash-lite` | Larger Flash models returned 503 or timed out when probed on 2026-12-03 | Optional rerun on a larger model when it responds |
