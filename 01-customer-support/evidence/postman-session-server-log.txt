@@ -1,0 +1,5 @@
+Customer support assistant on http://localhost:3001 (model gemini-3.5-flash-lite)
+[0cc03cf0] POST /support/reply tone=professional complaintChars=39
+[a514bed6] POST /support/reply tone=friendly complaintChars=50
+[c357cc76] POST /support/reply tone=apologetic complaintChars=76
+[df7600be] POST /support/reply tone=professional complaintChars=71
