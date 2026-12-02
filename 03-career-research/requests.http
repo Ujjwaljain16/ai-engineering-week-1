@@ -1,0 +1,44 @@
+### Works with the VS Code "REST Client" extension; each block can also be pasted into Postman.
+@base = http://localhost:3003
+
+### 1. Backend role, Node.js skills
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "Backend Developer", "currentSkills": ["JavaScript", "Node.js", "Express", "MongoDB"], "experienceLevel": "Fresher", "location": "India" }
+
+### 2. Frontend role, React skills
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "Frontend Developer", "currentSkills": ["HTML", "CSS", "JavaScript", "React"], "experienceLevel": "Fresher", "location": "Bengaluru, India" }
+
+### 3. AI Engineer with no AI skills → beginner-friendly
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "AI Engineer", "currentSkills": ["Excel"], "experienceLevel": "Fresher", "location": "India" }
+
+### 4. Different location
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "Backend Developer", "currentSkills": ["Java", "Spring Boot"], "experienceLevel": "Junior (1 year)", "location": "Berlin, Germany" }
+
+### 5. Missing target role → 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "currentSkills": ["JavaScript"], "experienceLevel": "Fresher", "location": "India" }
+
+### 6. Bonus: six-week roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "DevOps Engineer", "currentSkills": ["Linux", "Git"], "experienceLevel": "Fresher", "location": "Hyderabad, India", "weeksAvailable": 6 }
+
+### 7. Invalid skills type → 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{ "targetRole": "Backend Developer", "currentSkills": "JavaScript", "experienceLevel": "Fresher", "location": "India" }
