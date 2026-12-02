@@ -1,0 +1,21 @@
+Career research assistant on http://localhost:3003 (model gemini-3.5-flash-lite)
+[7a9def71] POST /career/analyze role="Backend Developer" location="India" skills=4 weeks=4
+[7a9def71] tool call   → tavily_search {"query":"Backend Developer fresher job requirements India 2026"}
+[7a9def71] tool result ← tavily_search (1237 ms) {"query":"Backend Developer fresher job requirements India 2026","follow_up_questions":null,"answer":null,"images":[],"results":[{"url":"https://www.glassdoor.co.in/Job/india-backend-developer-fresher-jobs-SRCH_IL.0,5_IN115_KO6,31.htm","title":"253 backend developer fresher jobs in India, November 2…
+[7a9def71] agent done: 1 tool call(s) [tavily_search], answer 3644 chars
+[7a9def71] searches: 1 attempted, 1 succeeded, 5 unique sources
+[d9270d0c] POST /career/analyze role="Frontend Developer" location="Bengaluru, India" skills=4 weeks=4
+[d9270d0c] tool call   → tavily_search {"query":"frontend developer fresher job requirements Bengaluru 2026"}
+[d9270d0c] tool result ← tavily_search (1008 ms) {"query":"frontend developer fresher job requirements Bengaluru 2026","follow_up_questions":null,"answer":null,"images":[],"results":[{"url":"https://www.bestkaam.com/frontend-developer-jobs-in-bangalore","title":"Frontend Developer Jobs in Bengaluru (2026) | BestKaam","score":0.7592254,"content":"#…
+[d9270d0c] agent done: 1 tool call(s) [tavily_search], answer 3448 chars
+[d9270d0c] searches: 1 attempted, 1 succeeded, 5 unique sources
+[96287b8b] POST /career/analyze role="AI Engineer" location="India" skills=1 weeks=4
+[96287b8b] tool call   → tavily_search {"query":"AI Engineer fresher job requirements India 2026 skills"}
+[96287b8b] tool result ← tavily_search (1388 ms) {"query":"AI Engineer fresher job requirements India 2026 skills","follow_up_questions":null,"answer":null,"images":[],"results":[{"url":"https://aijobindia.com/ai-engineer-salary-in-india","title":"AI Engineer Salary in India 2026 - Fresher से Experienced तक","score":0.8086723,"content":"1\\. Produ…
+[96287b8b] agent done: 1 tool call(s) [tavily_search], answer 2912 chars
+[96287b8b] searches: 1 attempted, 1 succeeded, 5 unique sources
+[25398091] POST /career/analyze role="DevOps Engineer" location="Hyderabad, India" skills=2 weeks=6
+[25398091] tool call   → tavily_search {"query":"DevOps Engineer fresher job requirements Hyderabad 2026"}
+[25398091] tool result ← tavily_search (813 ms) {"query":"DevOps Engineer fresher job requirements Hyderabad 2026","follow_up_questions":null,"answer":null,"images":[],"results":[{"url":"https://fresherjobsindia.com/feg-hiring-2026-junior-devops-engineer-0-2-yrs-exp","title":"FEG Hiring 2026 | Junior DevOps Engineer | 0-2 yrs exp.","score":0.7713…
+[25398091] agent done: 1 tool call(s) [tavily_search], answer 4104 chars
+[25398091] searches: 1 attempted, 1 succeeded, 5 unique sources
