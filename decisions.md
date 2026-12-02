@@ -153,3 +153,14 @@ README log samples for 04 and 05 were captured from real offline runs (real tool
 06 samples need live Tavily, so they are labelled as format examples. The only source of real-model evidence is
 `npm run acceptance`, which writes the request, status, response and that request's server log. An acceptance run
 made with a deliberately invalid key, used to test the runner itself, was deleted so it can't be mistaken for evidence.
+
+### D30 — Several Gemini keys behind one client (owner's decision)
+`GEMINI_API_KEY` accepts a comma-separated list, and `PooledGeminiClient` rotates requests across the keys, resting a key
+after a 429 or rejection. Owner's decision, made to get past the free tier's 20 requests per day per model. Risk recorded:
+Google's API terms (section 2(d)) forbid circumventing usage limits, and Google has restricted projects for it.
+Enabling billing on a single key avoids that risk.
+
+### D31 — A stand-in model bridge for acceptance runs only
+`scripts/bridge.js` swaps the Gemini model for an OpenAI-compatible local endpoint (Claude Sonnet) when `MODEL_BRIDGE_URL`
+is set, so the tools, guards and evidence pipeline could be exercised while Gemini quota was exhausted. App code is untouched.
+The results go only to `*-claude-session.md/.png`, and each one names the model in its header. They are not Gemini evidence.

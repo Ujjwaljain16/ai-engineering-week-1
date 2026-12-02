@@ -57,6 +57,18 @@ Extras that make the agents dependable:
 - **Step limit** of 25 per agent run, so a looping agent becomes a 502, not a hung request.
 - **Deterministic money (05, 06):** every total, difference and budget check is JavaScript, tested against the brief's reference values.
 
+## Keys, model and evidence
+
+- **Several Gemini keys:** `GEMINI_API_KEY` can hold one key or a comma-separated list (`src/lib/keyPool.js`). Requests
+  rotate across the keys. A key that hits a 429 or is rejected rests for a while, and the request moves to the next key.
+  Keys are never logged, only their position in the list. Note that Google's API terms forbid circumventing usage limits.
+- **Which evidence is which:** in each folder's `evidence/`,
+  - `acceptance.md` holds runs against **Gemini** (`gemini-3.6-flash`). Rows that hit Google's free-tier daily quota show as 502.
+  - `acceptance-claude-session.*` (`.md` and `.png`) were produced with **Claude Sonnet standing in for Gemini**, through an
+    OpenAI-compatible local bridge (`scripts/bridge.js`). They are used only when `MODEL_BRIDGE_URL` is set. Every one of
+    these files says so in its header. They show how the app code, tools and guards behave, **not** how Gemini answers.
+- The app code always uses Gemini; the bridge exists only inside the acceptance scripts.
+
 ## Rubric map
 
 | Criterion (marks) | Where to look |
