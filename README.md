@@ -123,4 +123,4 @@ Requires Node 20 or newer. Each folder has a `requests.http` for Postman or the 
 | LLM / agent implementation (25) | `src/agent.js`, `src/tools.js`, `src/lib/agent.js` |
 | Response accuracy and relevance (20) | `evidence/acceptance.md` in each folder |
 | Validation and error handling (15) | `src/app.js`, `src/lib/http.js`, `test/` |
-| Code quality and documentation (10) | This file, folder READMEs, [PLAN.md](PLAN.md), [gaps.md](gaps.md), tests |
+| Code quality and documentation (10) | This file, folder READMEs, tests |
